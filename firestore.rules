@@ -1,0 +1,25 @@
+rules_version = '2';
+// Classement ZomRun : tout le monde peut lire et ajouter un score, personne ne peut en modifier ni en effacer.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /scores/{id} {
+      allow read: if true;
+      allow create: if id.size() <= 40
+        && request.resource.data.keys().hasOnly(['pseudo', 'score', 'survived', 'mult', 'outcome', 'zombieSpeed', 'distance', 'crates', 'summary', 'createdAt'])
+        && request.resource.data.keys().hasAll(['pseudo', 'score', 'survived', 'mult', 'outcome', 'createdAt'])
+        && request.resource.data.pseudo is string
+        && request.resource.data.pseudo.size() >= 1 && request.resource.data.pseudo.size() <= 20
+        && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 200000
+        && request.resource.data.survived is int && request.resource.data.survived >= 0 && request.resource.data.survived <= 86400
+        && request.resource.data.mult is number && request.resource.data.mult >= 0 && request.resource.data.mult <= 20
+        && request.resource.data.outcome in ['devore', 'extrait', 'abandon']
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.createdAt < request.time + duration.value(10, 'm')
+        && (!('summary' in request.resource.data) || (request.resource.data.summary is string && request.resource.data.summary.size() <= 120))
+        && (!('zombieSpeed' in request.resource.data) || request.resource.data.zombieSpeed is number)
+        && (!('distance' in request.resource.data) || request.resource.data.distance is int)
+        && (!('crates' in request.resource.data) || request.resource.data.crates is int);
+      allow update, delete: if false;
+    }
+  }
+}
