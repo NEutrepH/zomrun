@@ -16,7 +16,7 @@ Web app pour téléphone (à installer sur l'écran d'accueil), en français. Ca
 - Plus de 25 km/h pendant 20 s (vélo, bus…) : partie annulée.
 - Tout se règle dans Paramètres, avec trois préréglages (Balade, Normal, Cauchemar).
 
-Mode démo : on court en gardant le doigt sur la carte (le joueur suit les rues), sans GPS ni classement. Sur ordinateur, flèches ou ZQSD. `?x=4` dans l'adresse accélère le temps en démo (tests).
+Mode démo : on touche la carte là où on veut aller, le coureur y va par les rues (trajet en pointillés bleus), sans GPS ni classement. Toucher son propre point pour s'arrêter. Sur ordinateur, flèches ou ZQSD marchent aussi. `?x=4` dans l'adresse accélère le temps en démo (tests).
 
 ## Développement
 

@@ -64,14 +64,14 @@ export function Home({ settings, mult, pseudo, setPseudo, demo, setDemo, onStart
 
       <button className="cta" onClick={launch} disabled={!draft.trim()}>
         <span className="cta-main">Lancer l’invasion</span>
-        <span className="cta-sub">{demo ? 'mode démo · au doigt, sans bouger' : 'GPS · écran allumé · son'}</span>
+        <span className="cta-sub">{demo ? 'mode démo · sans bouger de chez toi' : 'GPS · écran allumé · son'}</span>
       </button>
       {needName && !draft.trim() && <p className="hint">Choisis un pseudo : c’est lui qui apparaît au classement.</p>}
 
       <div className="demo-row">
         <div>
           <b>Mode démo</b>
-          <span>Pour tester chez toi : tu cours en glissant le doigt sur la carte. Pas de classement.</span>
+          <span>Pour tester chez toi : touche la carte là où tu veux courir. Pas de classement.</span>
         </div>
         <Toggle on={demo} onChange={setDemo} label="Mode démo" />
       </div>
