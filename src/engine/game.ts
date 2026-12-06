@@ -2,7 +2,7 @@
 // morsures, score. Tout est en mètres dans le repère local du réseau ; le temps est en secondes.
 import { cardinal, type LngLat } from '../lib/geo';
 import type { Anchor, Flow, RoadGraph } from './graph';
-import { multiplier, type Settings } from './settings';
+import { REF_SPEED, multiplier, type Settings } from './settings';
 
 export type Outcome = 'devore' | 'extrait' | 'abandon' | 'disqualifie';
 export type Dir = 'nord' | 'est' | 'sud' | 'ouest';
@@ -126,7 +126,7 @@ export class Game {
 
   /** Multiplicateur en ce moment (suit la vitesse actuelle des zombies). */
   get mult() {
-    return (this.speedNow / 8) * this.staticMult;
+    return (this.speedNow / REF_SPEED) * this.staticMult;
   }
 
   get avgMult() {

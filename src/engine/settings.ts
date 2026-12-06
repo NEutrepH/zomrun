@@ -36,7 +36,7 @@ export interface Settings {
 
 export const DEFAULTS: Settings = {
   durationMin: 30,
-  zombieSpeed: 8,
+  zombieSpeed: 5,
   startZombies: 10,
   spawnMin: 150,
   spawnMax: 350,
@@ -167,7 +167,7 @@ export const PRESETS: { id: string; name: string; tag: string; patch: Partial<Se
     id: 'balade',
     name: 'Balade',
     tag: 'pour reprendre',
-    patch: { zombieSpeed: 6, startZombies: 6, reinforceEvery: 90, reinforceCount: 1, wavesOn: false, vaccines: 2, waveSpeedUp: 0 },
+    patch: { zombieSpeed: 4, startZombies: 6, reinforceEvery: 90, reinforceCount: 1, wavesOn: false, vaccines: 2, waveSpeedUp: 0 },
   },
   {
     id: 'normal',
@@ -190,7 +190,7 @@ export const PRESETS: { id: string; name: string; tag: string; patch: Partial<Se
     id: 'cauchemar',
     name: 'Cauchemar',
     tag: 'bonne chance',
-    patch: { zombieSpeed: 10, startZombies: 15, reinforceEvery: 45, reinforceCount: 1, wavesOn: true, waveEvery: 4, waveSize: 6, waveGrowth: 2, waveSpeedUp: 0.25, vaccines: 0 },
+    patch: { zombieSpeed: 7, startZombies: 15, reinforceEvery: 45, reinforceCount: 1, wavesOn: true, waveEvery: 4, waveSize: 6, waveGrowth: 2, waveSpeedUp: 0.25, vaccines: 0 },
   },
 ];
 
@@ -212,7 +212,8 @@ export function sanitize(raw: unknown): Settings {
 }
 
 // --- Multiplicateur -------------------------------------------------------------------------
-// Vitesse : strictement proportionnelle (10 km/h rapporte 1,25 fois plus que 8 km/h).
+// Vitesse : strictement proportionnelle, par rapport à la vitesse par défaut (à 10 km/h, deux fois
+// plus de points qu'à 5 km/h).
 // Le reste est volontairement plus doux (racines), pour qu'un réglage extrême ne casse pas tout.
 
 /** Zombies par minute qui arrivent en continu (renforts + hordes). */
@@ -223,6 +224,8 @@ function inflow(s: Settings) {
 }
 
 const INFLOW_REF = inflow(DEFAULTS);
+/** vitesse de référence du multiplicateur (×1) */
+export const REF_SPEED = DEFAULTS.zombieSpeed;
 
 export interface MultParts {
   speed: number;
@@ -233,7 +236,7 @@ export interface MultParts {
 }
 
 export function multiplier(s: Settings, speedNow = s.zombieSpeed): MultParts {
-  const speed = speedNow / 8;
+  const speed = speedNow / REF_SPEED;
   const pressure = Math.sqrt(0.4 * (s.startZombies / DEFAULTS.startZombies) + 0.6 * (inflow(s) / INFLOW_REF));
   const lives = Math.sqrt(2 / (s.vaccines + 1));
   const bite =

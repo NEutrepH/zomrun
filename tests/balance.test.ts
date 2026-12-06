@@ -77,6 +77,8 @@ class Heap {
 function dijkstra(g: RoadGraph, sources: [number, number, number][], max: number) {
   const dist = new Float64Array(g.nodeCount).fill(Infinity);
   const first = new Int32Array(g.nodeCount).fill(-1);
+  const parent = new Int32Array(g.nodeCount).fill(-1);
+  const order: number[] = [];
   const h = new Heap();
   for (const [n, d, fe] of sources) {
     if (d < dist[n]) {
@@ -88,6 +90,7 @@ function dijkstra(g: RoadGraph, sources: [number, number, number][], max: number
   while (h.size) {
     const [d, u] = h.pop();
     if (d > dist[u] || d > max) continue;
+    order.push(u);
     for (let k = g.adjStart[u]; k < g.adjStart[u + 1]; k++) {
       const e = g.adjEdge[k];
       const w = g.other(e, u);
@@ -95,11 +98,12 @@ function dijkstra(g: RoadGraph, sources: [number, number, number][], max: number
       if (nd < dist[w]) {
         dist[w] = nd;
         first[w] = first[u] < 0 ? e : first[u];
+        parent[w] = u;
         h.push(nd, w);
       }
     }
   }
-  return { dist, first };
+  return { dist, first, parent, order };
 }
 
 /**
@@ -128,13 +132,17 @@ function botRun(g: RoadGraph, s: Settings, kmh: number, seed: number) {
     }
     const Z = dijkstra(g, zs, 900);
     const P = dijkstra(g, [[n, 0, -1]], 300);
+    // avance (en secondes) sur le zombie le plus rapide, au pire point du chemin
+    const safety = new Float64Array(g.nodeCount).fill(Infinity);
     let best = -1;
     let bestScore = -Infinity;
-    for (let m = 0; m < g.nodeCount; m++) {
+    for (const m of P.order) {
       const pd = P.dist[m];
-      if (!Number.isFinite(pd) || pd < 60 || P.first[m] < 0) continue;
-      const margin = Z.dist[m] / vz - pd / vp; // secondes d'avance à l'arrivée
-      const score = Math.min(margin, 60) + pd / 100;
+      const margin = Z.dist[m] / vz - pd / vp;
+      const par = P.parent[m];
+      safety[m] = Math.min(margin, par >= 0 ? safety[par] : Infinity);
+      if (pd < 60 || P.first[m] < 0) continue;
+      const score = Math.min(safety[m], 90) + pd / 100;
       if (score > bestScore) {
         bestScore = score;
         best = P.first[m];
@@ -182,14 +190,16 @@ describe.skipIf(!RUN)('équilibrage sur de vraies rues', () => {
     log(`tuiles ${g.tiles.size}, nœuds ${g.nodeCount}, tronçons ${g.edgeCount}, chargement ${loadMs.toFixed(0)} ms, Dijkstra complet ${flowMs.toFixed(1)} ms, joignables ${(frac * 100).toFixed(1)} %`);
     expect(frac).toBeGreaterThan(0.85);
 
-    const s = sanitize({ ...DEFAULTS, durationMin: 0, maxSpeed: 0 });
-    for (const kmh of [9, 10.5, 12]) {
-      const times: string[] = [];
-      for (let seed = 1; seed <= 6; seed++) {
-        const game = botRun(g, s, kmh, seed);
-        times.push(`${(game.t / 60).toFixed(1)}′(${game.zombies.length}z)`);
+    for (const zs of [DEFAULTS.zombieSpeed, 8]) {
+      const s = sanitize({ ...DEFAULTS, zombieSpeed: zs, durationMin: 0, maxSpeed: 0 });
+      for (const kmh of [9, 10.5, 12]) {
+        const times: string[] = [];
+        for (let seed = 1; seed <= 6; seed++) {
+          const game = botRun(g, s, kmh, seed);
+          times.push(`${(game.t / 60).toFixed(1)}′(${game.zombies.length}z)`);
+        }
+        log(`zombies ${zs} km/h · coureur ${kmh} km/h : ${times.join('  ')}`);
       }
-      log(`coureur simulé à ${kmh} km/h : ${times.join('  ')}`);
     }
-  }, 120_000);
+  }, 900_000);
 });

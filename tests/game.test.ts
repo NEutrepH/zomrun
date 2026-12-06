@@ -37,8 +37,10 @@ describe('multiplicateur', () => {
     expect(multiplier(DEFAULTS).total).toBeCloseTo(1, 6);
   });
   it('est proportionnel à la vitesse des zombies', () => {
-    expect(multiplier({ ...DEFAULTS, zombieSpeed: 10 }).total).toBeCloseTo(1.25, 6);
-    expect(multiplier({ ...DEFAULTS, zombieSpeed: 6 }).total).toBeCloseTo(0.75, 6);
+    expect(DEFAULTS.zombieSpeed).toBe(5);
+    expect(multiplier({ ...DEFAULTS, zombieSpeed: 10 }).total).toBeCloseTo(2, 6);
+    expect(multiplier({ ...DEFAULTS, zombieSpeed: 7.5 }).total).toBeCloseTo(1.5, 6);
+    expect(multiplier({ ...DEFAULTS, zombieSpeed: 4 }).total).toBeCloseTo(0.8, 6);
   });
   it('monte quand c’est plus dur, baisse quand c’est plus facile', () => {
     expect(multiplier({ ...DEFAULTS, vaccines: 0 }).total).toBeGreaterThan(1);
@@ -69,7 +71,7 @@ describe('zombies', () => {
 
   it('un zombie à 8 km/h ne rattrape pas un joueur à 11 km/h qui file droit', () => {
     const g = grid(41, 50);
-    const game = new Game(g, quiet({ startZombies: 0 }), { rng: seeded(5) });
+    const game = new Game(g, quiet({ startZombies: 0, zombieSpeed: 8 }), { rng: seeded(5) });
     game.start(-900, 0);
     // un seul zombie, 60 m derrière, posé à la main
     (game as unknown as { spawnZombie: (a: number, b: number, d: number) => unknown }).spawnZombie(55, 65, Math.PI);

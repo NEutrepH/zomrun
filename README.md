@@ -1,6 +1,6 @@
 # ZomRun
 
-Une invasion de zombies sur la vraie carte autour de toi. Les zombies (rouges) suivent les rues jusqu'à toi (bleu), à 8 km/h par défaut. Le but : tenir le plus longtemps possible sans te faire mordre.
+Une invasion de zombies sur la vraie carte autour de toi. Les zombies (rouges) suivent les rues jusqu'à toi (bleu), à 5 km/h par défaut. Le but : tenir le plus longtemps possible sans te faire mordre.
 
 Web app pour téléphone (à installer sur l'écran d'accueil), en français. Carte et rues : OpenStreetMap via OpenFreeMap, sans clé.
 
@@ -11,7 +11,7 @@ Web app pour téléphone (à installer sur l'écran d'accueil), en français. Ca
 - Les zombies savent toujours où tu es et prennent le plus court chemin par les rues. Dans les derniers mètres (places, parcs, trottoirs), ils foncent droit sur toi.
 - Morsure : un zombie à moins de 3 m pendant 1 s. 1 vaccin = 2 vies. Après une morsure, 8 s de répit et le zombie reste sur place à mâcher.
 - Caisses de ravitaillement (ambre) : passe à moins de 10 m pour les points.
-- Score : chaque seconde de survie vaut le multiplicateur (×1 par défaut). Le multiplicateur est proportionnel à la vitesse des zombies, et monte avec leur nombre, le rayon de capture, moins de vaccins… Les scores restent comparables entre les séances.
+- Score : chaque seconde de survie vaut le multiplicateur (×1 avec les réglages par défaut). Le multiplicateur est proportionnel à la vitesse des zombies (×2 à 10 km/h), et monte avec leur nombre, le rayon de capture, moins de vaccins… Les scores restent comparables entre les séances.
 - Pas de pause : écran verrouillé ou autre appli, les zombies continuent (la partie rattrape le temps au retour).
 - Plus de 25 km/h pendant 20 s (vélo, bus…) : partie annulée.
 - Tout se règle dans Paramètres, avec trois préréglages (Balade, Normal, Cauchemar).

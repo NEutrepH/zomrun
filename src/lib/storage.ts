@@ -4,7 +4,8 @@ import { sanitize, type Settings } from '../engine/settings';
 import type { LngLat } from './geo';
 
 const K = {
-  settings: 'zomrun.settings.v1',
+  settings: 'zomrun.settings.v2',
+  settingsV1: 'zomrun.settings.v1',
   pseudo: 'zomrun.pseudo',
   history: 'zomrun.history.v1',
   pending: 'zomrun.pending.v1',
@@ -29,7 +30,18 @@ function write(key: string, value: unknown) {
   }
 }
 
-export const loadSettings = (): Settings => sanitize(read(K.settings, null));
+export function loadSettings(): Settings {
+  const v2 = read<Record<string, unknown> | null>(K.settings, null);
+  if (v2) return sanitize(v2);
+  // Réglages d'avant le 6/12 : les zombies passent de 8 à 5 km/h par défaut (sa demande),
+  // sauf si quelqu'un avait choisi une autre vitesse.
+  const v1 = read<Record<string, unknown> | null>(K.settingsV1, null);
+  if (!v1) return sanitize(null);
+  if (v1.zombieSpeed === 8) v1.zombieSpeed = 5;
+  const s = sanitize(v1);
+  write(K.settings, s);
+  return s;
+}
 export const saveSettings = (s: Settings) => write(K.settings, s);
 
 export const loadPseudo = () => read<string>(K.pseudo, '');
